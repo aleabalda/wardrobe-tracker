@@ -1,7 +1,8 @@
 import type { ListingDetail, ListingItem } from "../types/ListingItem";
 import type { ListingStatus } from "../utils/listingStatus";
+import { API_ORIGIN } from "./config";
 
-const API_BASE_URL = "http://localhost:3000/api/listing";
+const API_BASE_URL = `${API_ORIGIN}/api/listing`;
 
 export const createListing = async (
   clothingItemId: number,

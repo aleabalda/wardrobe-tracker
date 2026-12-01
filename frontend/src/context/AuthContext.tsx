@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { API_ORIGIN } from "../api/config";
 
 type AuthState = {
   userId: number | null;
@@ -26,7 +27,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuth((prev) => ({ ...prev, loading: true }));
 
     try {
-      const res = await fetch("http://localhost:3000/api/auth/me", {
+      const res = await fetch(`${API_ORIGIN}/api/auth/me`, {
         credentials: "include",
       });
 
@@ -49,7 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     try {
-      await fetch("http://localhost:3000/api/auth/logout", {
+      await fetch(`${API_ORIGIN}/api/auth/logout`, {
         method: "POST",
         credentials: "include",
       });

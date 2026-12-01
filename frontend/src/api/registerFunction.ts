@@ -1,3 +1,5 @@
+import { API_ORIGIN } from "./config";
+
 interface RegisterRequest {
   firstName: string;
   lastName: string;
@@ -8,7 +10,7 @@ interface RegisterRequest {
 }
 
 export async function register(data: RegisterRequest) {
-  const res = await fetch("http://localhost:3000/api/auth/register", {
+  const res = await fetch(`${API_ORIGIN}/api/auth/register`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

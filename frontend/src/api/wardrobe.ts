@@ -2,8 +2,9 @@
 
 import type { ClothingItem } from "../types/ClothingItems";
 import type { ArchiveReason } from "../utils/archiveReasons";
+import { API_ORIGIN } from "./config";
 
-const API_BASE_URL = "http://localhost:3000/api/clothing";
+const API_BASE_URL = `${API_ORIGIN}/api/clothing`;
 
 /** Current wardrobe items by default; `archived` gets past items instead */
 export const fetchClothingItems = async ({

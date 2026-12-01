@@ -3,8 +3,9 @@ import type {
   ConversationDetail,
   Message,
 } from "../types/Conversation";
+import { API_ORIGIN } from "./config";
 
-const API_BASE_URL = "http://localhost:3000/api/conversation";
+const API_BASE_URL = `${API_ORIGIN}/api/conversation`;
 
 // returns the existing conversation if the user already messaged this listing
 export const startConversation = async (

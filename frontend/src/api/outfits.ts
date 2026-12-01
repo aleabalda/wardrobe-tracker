@@ -1,6 +1,7 @@
 import type { Outfit, OutfitSeason } from "../types/Outfit";
+import { API_ORIGIN } from "./config";
 
-const API_BASE_URL = "http://localhost:3000/api/outfit";
+const API_BASE_URL = `${API_ORIGIN}/api/outfit`;
 
 export const createOutfit = async (
   clothingItemIds: number[],

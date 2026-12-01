@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { useAuth } from "./AuthContext";
+import { API_ORIGIN } from "../api/config";
 
 const SocketContext = createContext<Socket | null>(null);
 
@@ -13,7 +14,10 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     if (!auth.isAuthenticated) return;
 
     // the login cookie is sent with the connection request for auth
-    const newSocket = io("http://localhost:3000", { withCredentials: true });
+    // websocket only: no long-polling, so it also works with several backend
+    // replicas behind a load balancer (Kubernetes) without sticky sessions
+    const opts = { withCredentials: true, transports: ["websocket"] };
+    const newSocket = API_ORIGIN ? io(API_ORIGIN, opts) : io(opts);
     setSocket(newSocket);
 
     return () => {

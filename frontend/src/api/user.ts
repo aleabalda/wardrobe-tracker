@@ -1,4 +1,6 @@
-const API_BASE_URL = "http://localhost:3000/api/user";
+import { API_ORIGIN } from "./config";
+
+const API_BASE_URL = `${API_ORIGIN}/api/user`;
 import type { EditableProfile, UserDetails } from "../types/UserDetails";
 
 export const fetchUserDetails = async (): Promise<UserDetails> => {

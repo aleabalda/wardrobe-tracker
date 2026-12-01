@@ -12,6 +12,7 @@ import {
   TextAreaField,
   TextField,
 } from "./ui/FormField";
+import { API_ORIGIN } from "../api/config";
 
 export const AddItemForm = ({
   onClose,
@@ -51,7 +52,7 @@ export const AddItemForm = ({
     formData.append("size", size);
 
     try {
-      const res = await fetch("http://localhost:3000/api/clothing/add", {
+      const res = await fetch(`${API_ORIGIN}/api/clothing/add`, {
         method: "POST",
         body: formData,
         credentials: "include",

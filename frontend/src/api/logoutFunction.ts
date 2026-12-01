@@ -1,5 +1,7 @@
+import { API_ORIGIN } from "./config";
+
 export async function logout() {
-  const response = await fetch("http://localhost:3000/api/auth/logout", {
+  const response = await fetch(`${API_ORIGIN}/api/auth/logout`, {
     method: "POST",
     credentials: "include",
   });
