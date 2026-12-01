@@ -1,12 +1,14 @@
+# Full stack, used locally and by the Jenkins Selenium stage.
+# Needs ./database/.env and ./backend/.env (with DB_HOST=db).
+# Frontend (nginx, proxies /api to backend): http://localhost:8081
 services:
   db:
-    image: mysql:8
+    build: ./database
     restart: always
     env_file:
       - ./database/.env
     volumes:
       - db_data:/var/lib/mysql
-      - ./database/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test:
         [
@@ -15,17 +17,26 @@ services:
         ]
       interval: 3s
       timeout: 3s
-      retries: 30
+      retries: 40
 
   backend:
     build: ./backend
-    command: npm run dev
     ports:
       - "3000:3000"
     env_file:
       - ./backend/.env
+    environment:
+      CORS_ORIGINS: "*"
     depends_on:
       db:
         condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-8081}:80"
+    depends_on:
+      - backend
+
 volumes:
   db_data:

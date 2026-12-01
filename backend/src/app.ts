@@ -5,20 +5,33 @@ import cookieParser from "cookie-parser";
 
 const app = express();
 
-// shared with the socket server so both accept the same frontends
-export const allowedOrigins = ["http://localhost:5173", "http://localhost:5174"];
+const extraOrigins = (process.env.CORS_ORIGINS ?? "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+const allowAnyOrigin = extraOrigins.includes("*");
+const allowedOriginList = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  ...extraOrigins,
+];
+
+export function isAllowedOrigin(origin: string): boolean {
+  return allowAnyOrigin || allowedOriginList.includes(origin);
+}
+
+export const allowedOrigins = (
+  origin: string | undefined,
+  callback: (err: Error | null, allow?: boolean) => void,
+) => {
+  if (!origin) return callback(null, true); // allow non-browser requests
+  if (isAllowedOrigin(origin)) return callback(null, true);
+  callback(new Error("Not allowed by CORS"));
+};
 
 app.use(
   cors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true); // allow non-browser requests
-
-      if (allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("Not allowed by CORS"));
-      }
-    },
+    origin: allowedOrigins,
     credentials: true,
   }),
 );

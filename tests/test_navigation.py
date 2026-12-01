@@ -11,9 +11,9 @@ from selenium.webdriver.support import expected_conditions as EC
     [
         ("Wardrobe", "/wardrobe", "//main//h2[normalize-space()='All Clothing']"),
         ("Listings", "/listings", "//main//h2[normalize-space()='All Clothing']"),
-        ("Outfits", "/outfits", "//main//h1[normalize-space()='Outfits']"),
+        ("Outfits", "/outfits", "//main//h2[normalize-space()='All Outfits']"),
         ("Favourites", "/favourites/items", "//main//h2[normalize-space()='Favourites']"),
-        ("Profile", "/profile/outfits", "//main//h2[normalize-space()='Outfits']"),
+        ("Profile", "/profile", "//main//h2[normalize-space()='Profile']"),
     ],
     ids=["wardrobe", "listings", "outfits", "favourites", "profile"],
 )
