@@ -1,0 +1,69 @@
+# Stage: Container Execution
+# Pulls the images just pushed to Docker Hub and runs them with docker compose.
+- name: Run the app as Docker containers
+  hosts: app
+  become: true
+  vars:
+    app_dir: /opt/wardrobe
+  tasks:
+    - name: Create app directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Upload backend env file
+      ansible.builtin.copy:
+        src: "{{ backend_env_file }}"
+        dest: "{{ app_dir }}/backend.env"
+        mode: "0600"
+
+    - name: Upload database env file
+      ansible.builtin.copy:
+        src: "{{ db_env_file }}"
+        dest: "{{ app_dir }}/db.env"
+        mode: "0600"
+
+    - name: Upload compose file
+      ansible.builtin.template:
+        src: templates/docker-compose.prod.yml.j2
+        dest: "{{ app_dir }}/docker-compose.yml"
+        mode: "0644"
+
+    - name: Pull images from Docker Hub
+      ansible.builtin.command: docker compose pull
+      args:
+        chdir: "{{ app_dir }}"
+
+    - name: Start containers
+      ansible.builtin.command: docker compose up -d --remove-orphans
+      args:
+        chdir: "{{ app_dir }}"
+
+    - name: Wait for the frontend to answer on port 80
+      ansible.builtin.uri:
+        url: http://localhost/
+      register: web
+      retries: 30
+      delay: 5
+      until: web.status == 200
+
+    - name: Check the API through the nginx proxy (401 = backend up, not logged in)
+      ansible.builtin.uri:
+        url: http://localhost/api/auth/me
+        status_code: [200, 401, 403]
+      register: api
+      retries: 30
+      delay: 5
+      until: api.status in [200, 401, 403]
+
+    - name: List running containers
+      ansible.builtin.command: docker compose ps
+      args:
+        chdir: "{{ app_dir }}"
+      register: ps
+      changed_when: false
+
+    - name: Show running containers
+      ansible.builtin.debug:
+        var: ps.stdout_lines

@@ -1,0 +1,86 @@
+# Stage: Container Orchestration
+# Deploys the same Docker Hub images to k3s (Kubernetes) on the server.
+# Required extra vars: dockerhub_user, image_tag, backend_env_file, db_env_file
+- name: Deploy the app to Kubernetes (k3s)
+  hosts: app
+  become: true
+  vars:
+    k8s_dir: /opt/wardrobe/k8s
+    kubectl: /usr/local/bin/k3s kubectl
+  tasks:
+    - name: Create manifest directory
+      ansible.builtin.file:
+        path: "{{ k8s_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Upload env files used for the Kubernetes secrets
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ k8s_dir }}/{{ item.dest }}"
+        mode: "0600"
+      loop:
+        - { src: "{{ backend_env_file }}", dest: backend.env }
+        - { src: "{{ db_env_file }}", dest: db.env }
+
+    - name: Render manifests
+      ansible.builtin.template:
+        src: templates/k8s.yml.j2
+        dest: "{{ k8s_dir }}/wardrobe.yml"
+        mode: "0644"
+
+    - name: Create namespace
+      ansible.builtin.shell: >-
+        {{ kubectl }} create namespace wardrobe --dry-run=client -o yaml
+        | {{ kubectl }} apply -f -
+
+    - name: Create/update secret backend-env
+      ansible.builtin.shell: >-
+        {{ kubectl }} -n wardrobe create secret generic backend-env
+        --from-env-file={{ k8s_dir }}/backend.env --dry-run=client -o yaml
+        | {{ kubectl }} apply -f -
+
+    - name: Create/update secret db-env
+      ansible.builtin.shell: >-
+        {{ kubectl }} -n wardrobe create secret generic db-env
+        --from-env-file={{ k8s_dir }}/db.env --dry-run=client -o yaml
+        | {{ kubectl }} apply -f -
+
+    - name: Apply manifests
+      ansible.builtin.command: "{{ kubectl }} apply -f {{ k8s_dir }}/wardrobe.yml"
+      register: applied
+
+    - name: Show applied resources
+      ansible.builtin.debug:
+        var: applied.stdout_lines
+
+    - name: Wait for rollouts
+      ansible.builtin.command: "{{ kubectl }} -n wardrobe rollout status deployment/{{ item }} --timeout=300s"
+      loop: [db, backend, frontend]
+      changed_when: false
+
+    - name: Wait for the app on NodePort 30080
+      ansible.builtin.uri:
+        url: http://localhost:30080/
+      register: web
+      retries: 30
+      delay: 5
+      until: web.status == 200
+
+    - name: Check the API through the Kubernetes services
+      ansible.builtin.uri:
+        url: http://localhost:30080/api/auth/me
+        status_code: [200, 401, 403]
+      register: api
+      retries: 30
+      delay: 5
+      until: api.status in [200, 401, 403]
+
+    - name: Get cluster state
+      ansible.builtin.command: "{{ kubectl }} -n wardrobe get deployments,pods,services -o wide"
+      register: state
+      changed_when: false
+
+    - name: Show cluster state
+      ansible.builtin.debug:
+        var: state.stdout_lines

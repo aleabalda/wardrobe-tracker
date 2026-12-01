@@ -1,0 +1,69 @@
+# Stage: Server Configuration
+# Connects to the Terraform-created server and installs Docker + k3s.
+- name: Configure the app server
+  hosts: app
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Wait until the new server accepts SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Gather facts
+      ansible.builtin.setup:
+
+    - name: Wait for cloud-init to finish (it holds the apt lock on first boot)
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+      failed_when: false
+
+    - name: Install base packages
+      ansible.builtin.apt:
+        name: [ca-certificates, curl]
+        update_cache: true
+
+    - name: Install Docker Engine + compose plugin
+      ansible.builtin.shell: curl -fsSL https://get.docker.com | sh
+      args:
+        creates: /usr/bin/docker
+
+    - name: Let the ubuntu user run docker
+      ansible.builtin.user:
+        name: ubuntu
+        groups: docker
+        append: true
+
+    - name: Make sure Docker is running
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Install k3s (lightweight Kubernetes), without traefik so port 80 stays free
+      ansible.builtin.shell: >-
+        curl -sfL https://get.k3s.io |
+        INSTALL_K3S_EXEC="--disable traefik --write-kubeconfig-mode 644" sh -
+      args:
+        creates: /usr/local/bin/k3s
+
+    - name: Wait for the Kubernetes node to be Ready
+      ansible.builtin.command: k3s kubectl wait --for=condition=Ready node --all --timeout=60s
+      register: node_ready
+      retries: 10
+      delay: 10
+      until: node_ready.rc == 0
+      changed_when: false
+
+    - name: Collect versions
+      ansible.builtin.shell: |
+        echo "host: $(hostname) ($(lsb_release -ds))"
+        docker --version
+        docker compose version
+        k3s --version | head -1
+        k3s kubectl get nodes -o wide
+      register: versions
+      changed_when: false
+
+    - name: Show server configuration
+      ansible.builtin.debug:
+        var: versions.stdout_lines
