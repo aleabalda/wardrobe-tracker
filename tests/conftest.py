@@ -80,8 +80,18 @@ def _build_driver(browser, headless):
     options = webdriver.ChromeOptions()
     if headless:
         options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--window-size=1400,900")
     options.add_argument("--disable-search-engine-choice-screen")
+    chrome_bin = os.getenv("CHROME_BIN")
+    if chrome_bin:
+        options.binary_location = chrome_bin
+    driver_path = os.getenv("CHROMEDRIVER_PATH")
+    if driver_path:
+        from selenium.webdriver.chrome.service import Service
+
+        return webdriver.Chrome(service=Service(driver_path), options=options)
     return webdriver.Chrome(options=options)
 
 

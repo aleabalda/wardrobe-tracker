@@ -77,11 +77,11 @@ def test_login_empty_fields(driver, wait, open_page):
 
 
 def _fill_register_form(driver, wait, email, username, password):
-    wait.until(EC.visibility_of_element_located((By.ID, "first-name"))).send_keys("Selenium")
-    driver.find_element(By.ID, "last-name").send_keys("Tester")
-    driver.find_element(By.ID, "username").send_keys(username)
-    driver.find_element(By.ID, "email").send_keys(email)
-    driver.find_element(By.ID, "password").send_keys(password)
+    wait.until(EC.visibility_of_element_located((By.NAME, "first-name"))).send_keys("Selenium")
+    driver.find_element(By.NAME, "last-name").send_keys("Tester")
+    driver.find_element(By.NAME, "username").send_keys(username)
+    driver.find_element(By.NAME, "email").send_keys(email)
+    driver.find_element(By.NAME, "password").send_keys(password)
     driver.find_element(*helpers.button_with_text("Create Account")).click()
 
 

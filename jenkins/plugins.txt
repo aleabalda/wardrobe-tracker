@@ -1,0 +1,10 @@
+workflow-aggregator
+git
+github
+credentials-binding
+pipeline-stage-view
+junit
+htmlpublisher
+timestamper
+ansicolor
+ws-cleanup

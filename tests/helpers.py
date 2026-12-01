@@ -13,22 +13,32 @@ def api_url():
 
 # --- Locators -------------------------------------------------------------
 
+
+def labelled_field(label):
+    """The form control whose <label> has this text (ids are auto-generated)."""
+    return (
+        By.XPATH,
+        f"//form//*[(self::input or self::select or self::textarea)"
+        f" and @id=//form//label[normalize-space()='{label}']/@for]",
+    )
+
+
 LOGIN_EMAIL = (By.CSS_SELECTOR, "input[type='email']")
 LOGIN_PASSWORD = (By.CSS_SELECTOR, "input[type='password']")
 LOGIN_SUBMIT = (By.CSS_SELECTOR, "button[type='submit']")
 LOGIN_ERROR = (By.CSS_SELECTOR, "form p.text-red-600")
 
-LOGOUT_BUTTON = (By.XPATH, "//header//button[normalize-space()='Logout']")
+LOGOUT_BUTTON = (By.XPATH, "//button[normalize-space()='Logout']")
 
-ADD_ITEM_BUTTON = (By.XPATH, "//li[normalize-space()='Add']")
+ADD_ITEM_BUTTON = (By.XPATH, "//main//button[normalize-space()='Add Item']")
 ADD_ITEM_FORM_TITLE = (By.XPATH, "//form//h2[normalize-space()='Add Clothing Item']")
-NAME_INPUT = (By.ID, "name-input")
-BRAND_INPUT = (By.ID, "brand-input")
-TYPE_SELECT = (By.ID, "type-input")
-SIZE_INPUT = (By.ID, "size-input")
-COLOR_INPUT = (By.ID, "color-input")
-IMAGE_INPUT = (By.ID, "image-input")
-DESCRIPTION_INPUT = (By.ID, "description-input")
+NAME_INPUT = labelled_field("Name")
+BRAND_INPUT = labelled_field("Brand")
+TYPE_SELECT = labelled_field("Type")
+SIZE_INPUT = labelled_field("Size")
+COLOR_INPUT = labelled_field("Color")
+IMAGE_INPUT = (By.CSS_SELECTOR, "form input[type='file']")
+DESCRIPTION_INPUT = labelled_field("Description")
 ADD_ITEM_SUBMIT = (By.XPATH, "//form//button[normalize-space()='Add Item']")
 
 # Uploads go to Cloudinary, so allow longer than the default wait.
@@ -82,7 +92,7 @@ def fill_add_item_form(
 
 
 def add_item(
-    driver, wait, name, image_path, brand="Selenium", item_type="Tops", size="M", color="Navy"
+    driver, wait, name, image_path, brand="Selenium", item_type="T-Shirts", size="M", color="Navy"
 ):
     """Add an item through the UI and wait until its card shows in the wardrobe."""
     open_add_item_form(driver, wait)

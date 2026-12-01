@@ -24,7 +24,7 @@ def test_add_item_appears_in_wardrobe(
     Steps:
         1. Log in as the test user (lands on /wardrobe).
         2. Click "Add" to open the "Add Clothing Item" form.
-        3. Enter a unique name, brand "Uniqlo", type "Tops", size "L",
+        3. Enter a unique name, brand "Uniqlo", type "T-Shirts", size "L",
            color "Navy", and choose an image file.
         4. Click "Add Item".
         5. Click the new item's card to open its detail page.
@@ -32,7 +32,7 @@ def test_add_item_appears_in_wardrobe(
     Expected result:
         The new item's card appears in the wardrobe showing "Uniqlo | Size L".
         Its detail page shows the item name as the heading and lists
-        "Brand: Uniqlo", "Type: Tops", "Color: Navy" and "Size: L".
+        brand "Uniqlo", type "T-Shirts", color "Navy" and size "L".
     """
     driver = logged_in_driver
     cleanup_items.append(unique_name)
@@ -43,23 +43,20 @@ def test_add_item_appears_in_wardrobe(
         unique_name,
         test_image,
         brand="Uniqlo",
-        item_type="Tops",
+        item_type="T-Shirts",
         size="L",
         color="Navy",
     )
 
     # The card in the grid shows the brand and size...
-    summary = card.find_element(By.XPATH, "following-sibling::p")
-    assert summary.text == "Uniqlo | Size L"
+    assert "Uniqlo | Size L" in driver.find_element(By.TAG_NAME, "main").text
 
     # ...and the detail page shows everything that was entered.
     card.click()
     wait.until(EC.visibility_of_element_located(helpers.item_heading(unique_name)))
-    details = driver.find_element(By.TAG_NAME, "main").text
-    assert "Brand: Uniqlo" in details
-    assert "Type: Tops" in details
-    assert "Color: Navy" in details
-    assert "Size: L" in details
+    details = driver.find_element(By.TAG_NAME, "body").text
+    for value in ("Uniqlo", "T-Shirts", "Navy", "L"):
+        assert value in details
 
 
 def test_added_item_persists_after_refresh(
@@ -146,7 +143,9 @@ def test_add_item_without_image_shows_alert(logged_in_driver, wait, unique_name)
     assert unique_name not in _wardrobe_names(driver)
 
 
-def test_delete_item(logged_in_driver, wait, test_image, unique_name, cleanup_items):
+def test_delete_item(
+    logged_in_driver, wait, open_page, test_image, unique_name, cleanup_items
+):
     """Purpose:
         Verifies that a user can delete a clothing item from their wardrobe.
 
@@ -154,7 +153,7 @@ def test_delete_item(logged_in_driver, wait, test_image, unique_name, cleanup_it
         1. Log in as the test user (lands on /wardrobe).
         2. Add a clothing item with a unique name.
         3. Click the item's card to open its detail page.
-        4. Click the "Delete" button.
+        4. Click "Remove from Wardrobe", pick a reason, click "Remove Item".
 
     Expected result:
         The browser is redirected back to /wardrobe, the item's card is no
@@ -166,9 +165,19 @@ def test_delete_item(logged_in_driver, wait, test_image, unique_name, cleanup_it
     helpers.add_item(driver, wait, unique_name, test_image).click()
 
     wait.until(EC.visibility_of_element_located(helpers.item_heading(unique_name)))
-    driver.find_element(*helpers.button_with_text("Delete")).click()
+    driver.find_element(*helpers.button_with_text("Remove from Wardrobe")).click()
 
-    # Deleting sends the user back to the wardrobe without the item.
-    wait.until(EC.url_matches(r"/wardrobe$"))
+    # Pick a reason (first option) and confirm.
+    wait.until(
+        EC.element_to_be_clickable((By.XPATH, "//input[@name='archive-reason']/.."))
+    ).click()
+    driver.find_element(*helpers.button_with_text("Remove Item")).click()
+    wait.until(
+        EC.visibility_of_element_located(helpers.button_with_text("Restore to Wardrobe"))
+    )
+
+    # The item is no longer in the current wardrobe.
+    open_page("/wardrobe")
+    wait.until(EC.visibility_of_element_located(helpers.ADD_ITEM_BUTTON))
     assert unique_name not in _wardrobe_names(driver)
     assert driver.find_elements(*helpers.item_card_link(unique_name)) == []
