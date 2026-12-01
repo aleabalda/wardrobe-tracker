@@ -6,4 +6,4 @@ A web app where users can add clothes that they have to their wardrobe. Users ca
 
 **Selenium Test Case**: https://youtu.be/EFEaLgJSwxs
 
-Testing pipeline run 2.0!
+Testing pipeline run 3.0!
