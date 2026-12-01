@@ -8,4 +8,4 @@ A web app where users can add clothes that they have to their wardrobe. Users ca
 
 Testing pipeline run 3.0!
 
-updating with new cloudflare url again
+updating with new cloudflare url once again
