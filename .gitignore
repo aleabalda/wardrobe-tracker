@@ -1,3 +1,9 @@
 .env
 node_modules/
 dist/
+# CI / infra
+.venv/
+tests/report.xml
+tests/report.html
+infra/ansible/inventory.ini
+aws-credentials*
