@@ -1,7 +1,7 @@
 variable "region" {
-  description = "AWS region"
+  description = "AWS region (the account's org policy only allows us-east-2)"
   type        = string
-  default     = "us-east-1"
+  default     = "us-east-2"
 }
 
 variable "instance_type" {
